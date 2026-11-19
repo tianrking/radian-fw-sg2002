@@ -1,5 +1,6 @@
-# Radian 设备协议
+# Radian device protocol
 
-对外协议统一维护在 [OpenRadian/radian-protocol](https://github.com/OpenRadian/radian-protocol)。
+[OpenRadian/radian-protocol](https://github.com/OpenRadian/radian-protocol) maintains the wire contract for camera firmware and clients.
 
-SG2002 支持原有 UDP 文本控制、UDP/HTTP MPEG-TS 与 AI JSON 结果。新增 `GET_CAPS` 上报协议版本、板卡和传感器、当前预览规格、已安装的 AI 模型及 CLIP 向量兼容信息。
+- [Protocol v1.0](https://github.com/OpenRadian/radian-protocol/blob/main/spec/v1.0.md) defines UDP control, UDP and HTTP MPEG-TS preview, and AI results.
+- [Protocol v1.1](https://github.com/OpenRadian/radian-protocol/blob/main/spec/v1.1.md) adds `GET_CAPS` for the protocol version, board and sensor identity, active preview profile, model inventory, and CLIP embedding compatibility.
