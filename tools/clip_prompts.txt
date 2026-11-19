@@ -1,0 +1,53 @@
+# MobileCLIP Open-Vocabulary Prompts (UTF-8: category|english_prompt|display_label)
+underwater|a sea turtle swimming underwater|海龟 · sea turtle
+underwater|a scuba diver wearing diving gear underwater|潜水员 · scuba diver
+underwater|a colorful coral reef underwater|珊瑚礁 · coral reef
+underwater|colorful tropical fish swimming near coral|热带鱼 · tropical fish
+underwater|a school of fish swimming in blue ocean water|鱼群 · school of fish
+underwater|a shark swimming in deep blue water|鲨鱼 · shark
+underwater|a manta ray gliding underwater|蝠鲼 · manta ray
+underwater|a glowing jellyfish floating underwater|水母 · jellyfish
+underwater|a dark murky underwater cave or shipwreck|暗沉洞穴 · murky cave
+underwater|a bright sandy ocean seabed underwater|海底沙地 · sandy seabed
+underwater|a dense green kelp forest underwater|海藻森林 · kelp forest
+underwater|underwater camera housing and diving flashlight gear|水下相机 · camera gear
+underwater|sunlight rays shining down through clear blue water|水下阳光 · sunlight rays
+underwater|a starfish or sea urchin on underwater rocks|海星 · starfish
+underwater|a crab or lobster hiding under coral rocks|螃蟹 · crab
+underwater|an octopus camouflaged on the ocean floor|章鱼 · octopus
+underwater|rising air bubbles in blue ocean water|气泡群 · air bubbles
+underwater|a sunken shipwreck covered in coral underwater|沉船遗迹 · shipwreck
+underwater|a sea anemone with clownfish|海葵小丑鱼 · anemone
+underwater|murky green turbid water with low visibility|浑浊水体 · turbid water
+underwater|calm clear turquoise ocean surface seen from below|清澈水面 · water surface
+underwater|a dolphin swimming in open ocean water|海豚 · dolphin
+underwater|a diver holding an underwater waterproof light|水下手电 · dive light
+underwater|deep dark abyssal ocean water|深海暗流 · deep abyss
+daily|a cat sleeping peacefully|熟睡的猫 · cat sleeping
+daily|an empty coffee cup on a surface|空咖啡杯 · empty coffee cup
+daily|someone wearing a red hat|戴红帽的人 · red hat person
+daily|a person standing or sitting indoors|人像 · person
+daily|a close-up of a human face|人脸特写 · human face
+daily|a person holding a smartphone in hand|智能手机 · smartphone
+daily|an open laptop computer on a desk|笔记本电脑 · laptop
+daily|a computer keyboard and mouse|键盘鼠标 · keyboard
+daily|a computer monitor or television screen|显示器 · monitor screen
+daily|a wooden desk or workbench table|工作桌面 · desk
+daily|a ceramic mug or drinking cup|水杯 · mug or cup
+daily|a plastic or metal water bottle|水瓶 · water bottle
+daily|a backpack or travel bag|双肩包 · backpack
+daily|an indoor room with walls and furniture|室内房间 · indoor room
+daily|a bright window with natural daylight|明亮窗户 · window
+daily|a potted green indoor plant|绿植盆栽 · green plant
+daily|a sheet of handwritten notes on paper|手写纸张 · handwritten paper
+daily|a dark dimly lit room at night|暗光环境 · dark room
+daily|tangled electronic wires, cables, and hardware|电子线缆 · cables & hardware
+daily|a printed circuit board or electronics module|电路板 · circuit board
+daily|a dog sitting or walking|宠物狗 · dog
+daily|a wristwatch or wall clock|时钟手表 · watch or clock
+daily|eyeglasses or sunglasses|眼镜 · glasses
+daily|a book or notebook lying on a table|书本 · book
+daily|a car or vehicle outdoors|汽车 · car
+daily|a bicycle parked outdoors|自行车 · bicycle
+daily|a human hand waving or gesturing|手势 · hand gesture
+daily|a white wall or plain minimalist background|白墙背景 · white wall

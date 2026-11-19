@@ -1,0 +1,19 @@
+# Build output (make puts binaries in out/<board>/)
+out/
+lichee_cam_rtsp
+*.o
+*.d
+/tmp/
+
+# Large model / compiler artifacts (kept on the board under /root/models, never in git)
+*.cvimodel
+*.onnx
+*.mlir
+*.npz
+*.npy
+*.bin
+*.bmodel
+mobileclip_build/
+tools/__pycache__/
+__pycache__/
+*.pyc

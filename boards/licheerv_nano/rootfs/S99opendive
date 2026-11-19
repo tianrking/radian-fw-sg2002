@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$1" in
+  start|"")
+    (sleep 3; /root/start_ap_cam.sh) > /tmp/opendive_ap.log 2>&1 &
+    ;;
+esac
