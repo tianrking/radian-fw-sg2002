@@ -1,8 +1,8 @@
-# OpenDive 固件
+# Radian SG2002 固件
 
 OpenDive 运动相机的设备端程序：采集、编码、推流、端侧 AI，以及与 App 通信的控制协议。
 
-一套代码支持多种芯片和载板。目前支持的硬件：
+本仓库面向 SG2002。当前通过台架联调的硬件如下。
 
 | 载板 | 芯片 | 目录 |
 |---|---|---|
@@ -25,7 +25,7 @@ core/                   与芯片无关的全部逻辑
 hal/                    core 调用的接口：video.h  isp.h  npu.h
 platforms/<芯片>/       hal/ 在某个芯片上的实现，以及该芯片的工具链和 SDK 配置
 boards/<载板>/          某块载板的传感器、程序名、开机脚本
-protocol/PROTOCOL.md    与 App 之间的协议
+protocol/PROTOCOL.md    设备协议入口
 tools/                  与芯片无关的工具（CLIP 提示词编码、ai_replay、proto_check）
 ```
 
@@ -35,7 +35,7 @@ tools/                  与芯片无关的工具（CLIP 提示词编码、ai_rep
   些目录时不带厂商头文件路径，违反会直接编译失败。
 - 与芯片相关的代码只放在 `platforms/<芯片>/`，并且只通过 `hal/` 里声明的函数被调用。
 - `platforms/` 可以使用 `common/` 和 `hal/`，不得依赖 `core/`。
-- 协议行为只在 `core/` 实现一份，所有芯片共用。
+- 本仓库在 `core/` 中实现对外协议。其他芯片仓按 `radian-protocol` 独立实现。
 
 ## 编译
 
@@ -75,21 +75,6 @@ make clean
 lichee_cam_rtsp [宽 高 [HTTP端口 [码率kbps [UDP目标IP [UDP目标端口 [控制端口]]]]]]
 缺省值：        1280 720  8554      2000      无         8555         8556
 ```
-
-## 新增一种芯片
-
-1. 建 `platforms/<芯片>/`，实现 `hal/video.h`、`hal/isp.h`、`hal/npu.h` 里声明的全部函数。
-   每个头文件的注释说明了各函数的约定。
-2. 写 `platforms/<芯片>/platform.mk`，定义：`CC` `CXX` `STRIP` `ARCH_FLAGS`
-   `PLATFORM_INCS` `PLATFORM_SRCS` `PLATFORM_NPU_SRCS` `PLATFORM_SDK_C_DIR`
-   `PLATFORM_SDK_C_SRCS` `PLATFORM_LDFLAGS`。可参照 `platforms/sg2002/platform.mk`。
-3. 在模型注册表（参照 `platforms/sg2002/models.cpp`）里列出该芯片提供的模型和模型文件。
-   App 通过 `AI LIST` 读到的就是这张表，没有的模型不列即可。
-4. 建一个使用该芯片的载板目录（见下）。
-5. 用 `ai_replay` 核对检测结果（见“验证”）。
-
-`core/` 不需要改动。如果发现必须改 `core/` 才能支持新芯片，说明 `hal/` 接口缺了东西，应该
-扩充接口，而不是在 `core/` 里写芯片判断。
 
 ## 新增一块载板
 

@@ -54,5 +54,7 @@ int hal_npu_model_count(void);
 const char *hal_npu_model_name(int index);
 /* Model file for a user-selectable model name, NULL if this platform does not offer it. */
 const char *hal_npu_model_path(const char *name);
+/* Task advertised through GET_CAPS, or NULL if the installed model files are incomplete. */
+const char *hal_npu_installed_model_task(int index);
 /* Model file for an internal second stage: "ocr_rec", "hand_landmarks", "emotion_cls". */
 const char *hal_npu_aux_model_path(const char *role);

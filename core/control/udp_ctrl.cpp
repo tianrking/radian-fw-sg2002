@@ -94,6 +94,39 @@ static const char *clip_parse_set(const char *args, int dim, ClipRequest &req) {
     return nonzero ? NULL : "CLIP_ARG";
 }
 
+static std::string device_capabilities() {
+    char prefix[384];
+    snprintf(prefix, sizeof(prefix),
+             "{\"protocol\":{\"major\":1,\"minor\":1},"
+             "\"device\":{\"board\":\"licheerv-nano\",\"soc\":\"sg2002\",\"sensor\":\"gc4653\"},"
+             "\"preview\":{\"width\":%d,\"height\":%d,\"fps\":30,\"codec\":\"h264\","
+             "\"transports\":[\"udp-ts\",\"http-ts\"]},\"ai\":{\"models\":[",
+             g_out_w, g_out_h);
+    std::string result(prefix);
+    bool first = true;
+    bool clip_installed = false;
+    for (int i = 0; i < hal_npu_model_count(); ++i) {
+        const char *task = hal_npu_installed_model_task(i);
+        if (!task) continue;
+        const char *id = hal_npu_model_name(i);
+        if (strcmp(id, "clip") == 0) {
+            if (access(CLIP_PROMPTS_PATH, R_OK) != 0) continue;
+            clip_installed = true;
+        }
+        if (!first) result += ',';
+        result += "{\"id\":\"" + AiDetector::escape_json(id) + "\",\"task\":\"" +
+                  AiDetector::escape_json(task) + "\"}";
+        first = false;
+    }
+    result += ']';
+    if (clip_installed) {
+        result += ",\"clip_user\":{\"model_id\":\"clip\",\"embedding_space\":\"mobileclip2-s0-dfndr2b-v1\","
+                  "\"dimensions\":512}";
+    }
+    result += "}}\n";
+    return result;
+}
+
 void *udp_ctrl_thread(void *arg) {
     int cfd = *(int *)arg;
     char buf[2048]; /* CLIP SET carries a ~700 character embedding */
@@ -115,7 +148,11 @@ void *udp_ctrl_thread(void *arg) {
         }
 
         char resp[512];
-        if (strncmp(buf, "START", 5) == 0) {
+        if (strcmp(buf, "GET_CAPS") == 0) {
+            const std::string caps = device_capabilities();
+            sendto(cfd, caps.data(), caps.size(), 0, (struct sockaddr *)&cli, clen);
+            continue;
+        } else if (strncmp(buf, "START", 5) == 0) {
             int port = 8555;
             if (sscanf(buf + 5, "%d", &port) != 1 || port <= 0 || port > 65535) port = 8555;
             pthread_mutex_lock(&g_udp_mtx);
