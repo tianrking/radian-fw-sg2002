@@ -8,7 +8,7 @@ The camera application uses the vendor media pipeline to capture and encode vide
 | --- | --- |
 | Sipeed LicheeRV Nano · SG2002 · GC4653 | Android connection, 720p H.264 preview, AI model discovery and CLIP search with coarse 8 × 8 regions |
 
-The application runs on a board image with matching SDK libraries, kernel, and drivers. Obtain those from the board SDK. The [Radian device protocol](https://github.com/OpenRadian/radian-protocol) is the shared contract for clients and other firmware projects.
+The application runs on a board image with matching SDK libraries, kernel, and drivers. Obtain those from the board SDK. The [Radian device protocol](https://github.com/tianrking/radian-protocol) is the shared contract for clients and other firmware projects.
 
 ## Build
 
@@ -41,7 +41,7 @@ Defaults:        1280  720     8554        2000         unset   8555      8556
 
 ## Verify
 
-**Read-only discovery.** Use the protocol repository’s [capability probe](https://github.com/OpenRadian/radian-protocol/blob/main/tools/check_caps.py) to validate `GET_CAPS` on a camera in use.
+**Read-only discovery.** Use the protocol repository’s [capability probe](https://github.com/tianrking/radian-protocol/blob/main/tools/check_caps.py) to validate `GET_CAPS` on a camera in use.
 
 **Saved-frame inference.** On the target runtime, use `ai_replay` with a headerless RGB888 frame (width × height × 3 bytes). Compare results from the same frame and model when changing preprocessing or postprocessing.
 
@@ -69,4 +69,4 @@ Use `OD_CTRL` and `OD_HTTP` to test alternate control and HTTP ports. The report
 
 Board variants can specify `BOARD_PLATFORM`, `TARGET_NAME`, `BOARD_DEFS`, and `BOARD_SENSOR_LIBS` in `boards/<board>/board.mk`. The existing HAL is internal to the SG2002 firmware. Other chip families implement the shared protocol in their own firmware.
 
-[Project overview](https://github.com/OpenRadian) · [Android app](https://github.com/OpenRadian/radian-android) · [Protocol entry point](protocol/PROTOCOL.md)
+[Project overview](https://github.com/tianrking/.github/blob/main/profile/README.md) · [Android app](https://github.com/tianrking/radian-android) · [Protocol entry point](protocol/PROTOCOL.md)
