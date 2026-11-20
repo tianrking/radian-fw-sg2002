@@ -133,7 +133,7 @@ void trim_partial_utf8(std::string &s);
 void fill_tensor_letterbox(HalTensor *in0, const uint8_t *rgb,
                                   int w, int h, int stride,
                                   const Letterbox &lb, bool nhwc, bool bgr,
-                                  const float mean[3], const float scale[3]);
+                                  const float mean[3], const float scale[3], bool bilinear);
 
 /* ---- post_common.cpp ---- */
 void run_nms(std::vector<DetBox> &cands, float nms_thresh, std::vector<DetBox> &out);

@@ -147,10 +147,11 @@ void decode_hand_pipeline(const HalTensor *outs, int out_num,
     if (!box_out || !score_out) return;
 
     int n_anc = std::min((int)box_out->dim[1], (int)(anchors.size() / 4));
-    float conf_th1 = std::max(0.45f, conf_thresh);
+    // A palm proposal is provisional until the landmark model confirms hand presence.
+    float conf_th1 = std::max(0.30f, conf_thresh);
 
     struct HandCand {
-        float x, y, w, h, score, p2_x, p2_y, angle;
+        float x, y, w, h, score, angle;
     };
     std::vector<HandCand> cands;
 
@@ -168,7 +169,7 @@ void decode_hand_pipeline(const HalTensor *outs, int out_num,
         float p0_y_m = a[1] + read_tensor_val(box_out, base + 5);
         float p2_x_m = a[0] + read_tensor_val(box_out, base + 8);
         float p2_y_m = a[1] + read_tensor_val(box_out, base + 9);
-        float angle = atan2f(p2_y_m - p0_y_m, p2_x_m - p0_x_m) + (float)M_PI;
+        float angle = atan2f(p2_y_m - p0_y_m, p2_x_m - p0_x_m) + (float)M_PI * 0.5f;
 
         HandCand hc;
         hc.x = lb_to_out_x(lb, bx_m);
@@ -176,8 +177,6 @@ void decode_hand_pipeline(const HalTensor *outs, int out_num,
         hc.w = bw_m / lb.scale;
         hc.h = bh_m / lb.scale;
         hc.score = sc;
-        hc.p2_x = lb_to_out_x(lb, p2_x_m);
-        hc.p2_y = lb_to_out_y(lb, p2_y_m);
         hc.angle = angle;
         if (hc.w > 4.0f && hc.h > 4.0f) cands.push_back(hc);
     }
@@ -218,18 +217,16 @@ void decode_hand_pipeline(const HalTensor *outs, int out_num,
     }
     if (!lr_out || !sc2_out || !pts_out) return;
 
-    const float dscale = 2.6f;
     for (size_t i = 0; i < kept.size(); i++) {
         const HandCand &hc = kept[i];
-        float dy = -0.5f * sinf(hc.angle);
-        float cx = (hc.x + hc.w * 0.5f + hc.p2_x) * 0.5f;
-        float cy = (hc.y + hc.h * 0.5f + hc.w * dy + hc.p2_y) * 0.5f;
-        float hand_size = hc.w * dscale;
+        const float cos_t = cosf(hc.angle);
+        const float sin_t = sinf(hc.angle);
+        // Shift toward the fingers in the rotated palm's coordinate system.
+        const float offset = 0.5f * hc.h;
+        const float cx = hc.x + hc.w * 0.5f + offset * sin_t;
+        const float cy = hc.y + hc.h * 0.5f - offset * cos_t;
+        const float hand_size = 2.6f * std::max(hc.w, hc.h);
         if (hand_size < 8.0f) continue;
-
-        float theta = hc.angle - (float)M_PI * 0.5f;
-        float cos_t = cosf(theta);
-        float sin_t = sinf(theta);
 
         if (in2->fmt == HAL_FMT_INT8) {
             int8_t *dst2 = (int8_t *)in2->data;
@@ -308,7 +305,19 @@ void decode_hand_pipeline(const HalTensor *outs, int out_num,
         box.x2 = clamp_i(max_x + pad, 0, lb.out_w - 1);
         box.y2 = clamp_i(max_y + pad, 0, lb.out_h - 1);
         box.label = std::string(classify_hand_gesture(box.kps)) + "(" + lr + ")";
-        if (box.x2 > box.x1 && box.y2 > box.y1) dets.push_back(box);
+        if (box.x2 <= box.x1 || box.y2 <= box.y1) continue;
+        // Anchors that survive palm NMS can still regress the same hand.
+        const bool duplicate = std::any_of(dets.begin(), dets.end(), [&](const DetBox &previous) {
+            const int previous_span = std::max(previous.x2 - previous.x1, previous.y2 - previous.y1);
+            const float limit = 0.22f * std::min(span, previous_span);
+            for (const int joint : {0, 9}) {
+                const float dx = box.kps[joint].x - previous.kps[joint].x;
+                const float dy = box.kps[joint].y - previous.kps[joint].y;
+                if (dx * dx + dy * dy > limit * limit) return false;
+            }
+            return true;
+        });
+        if (!duplicate) dets.push_back(std::move(box));
     }
 }
 

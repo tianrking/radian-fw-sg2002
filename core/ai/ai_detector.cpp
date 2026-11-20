@@ -268,7 +268,7 @@ bool AiDetector::detect_rgb_packed(const uint8_t *rgb, int w, int h, int stride,
         lb.pad_x = 0;
         lb.pad_y = 0;
     }
-    fill_tensor_letterbox(in0, rgb, w, h, stride, lb, in_nhwc_, in_bgr_, mean_, scale_);
+    fill_tensor_letterbox(in0, rgb, w, h, stride, lb, in_nhwc_, in_bgr_, mean_, scale_, model_name_ == "hand");
 
     double t0 = time_ms_now();
     int rc = hal_npu_forward(model_);

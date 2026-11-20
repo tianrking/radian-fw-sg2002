@@ -1,11 +1,11 @@
-/* Input tensor fill: letterboxed nearest-neighbour resize + normalisation + quantisation. */
+/* Input tensor fill: letterbox resize + normalisation + quantisation. */
 #include "core/ai/ai_detector.hpp"
 #include "core/ai/ai_internal.h"
 
 void fill_tensor_letterbox(HalTensor *in0, const uint8_t *rgb,
                                   int w, int h, int stride,
                                   const Letterbox &lb, bool nhwc, bool bgr,
-                                  const float mean[3], const float scale[3]) {
+                                  const float mean[3], const float scale[3], bool bilinear) {
     int tw = lb.tw;
     int th = lb.th;
     int hw = tw * th;
@@ -124,10 +124,15 @@ void fill_tensor_letterbox(HalTensor *in0, const uint8_t *rgb,
                     float nx = (float)(x - lb.pad_x) / (float)lb.new_w;
                     int sx = clamp_i((int)(nx * (float)w), 0, w - 1);
                     const uint8_t *sp = src + sx * 3;
-                    for (int c = 0; c < 3; c++) {
-                        float v = (float)sp[bgr ? (2 - c) : c];
-                        vals[c] = (v - mean[c]) * scale[c];
+                    float pix[3];
+                    if (bilinear) {
+                        const float fx = (x - lb.pad_x + 0.5f) * w / lb.new_w - 0.5f;
+                        const float fy = (y - lb.pad_y + 0.5f) * h / lb.new_h - 0.5f;
+                        sample_rgb_bilinear(rgb, w, h, stride, fx, fy, pix);
+                    } else {
+                        for (int c = 0; c < 3; c++) pix[c] = sp[c];
                     }
+                    for (int c = 0; c < 3; c++) vals[c] = (pix[bgr ? 2 - c : c] - mean[c]) * scale[c];
                 }
                 if (nhwc) {
                     int off = (y * tw + x) * 3;
